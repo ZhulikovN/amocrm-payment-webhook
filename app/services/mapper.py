@@ -138,10 +138,19 @@ class PaymentPayloadMapper:
                 logger.error("Ошибка маппинга названия курса: %s", e)
                 raise
 
+            # Для годовых курсов тариф обязателен — без него платформа не примет
+            if "Годовой 2к27" in mapped_name or "Годовой 2к26" in mapped_name:
+                if not tariff_id or tariff_id not in (settings.AMO_COURSE_STANDART, settings.AMO_COURSE_PREMIUM):
+                    raise ValueError(
+                        f"Не заполнено поле 'Какой курс куплен' в сделке для курса '{mapped_name}'. "
+                        "Выберите тариф: Стандарт или Премиум."
+                    )
+
             # Добавляем тариф к названию ТОЛЬКО если курс поддерживает этот тариф
             # Весенний курс 2к26: Standart (EN), PRO (EN), Самостоятельный (RU)
             # Марафон 2к26: Базовый (RU), Стандарт (RU), ПРО (RU)
-            # Годовой 2к27: ТОЛЬКО Стандарт (RU)
+            # Годовой 2к27: Стандарт или Премиум
+            # Годовой 2к26 ЕГЭ: Стандарт или Премиум
             final_name = mapped_name
 
             if tariff_id:
