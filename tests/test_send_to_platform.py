@@ -16,91 +16,89 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-API_SECRET_KEY="fba089e027a98c7"
-PLATFORM_URL="https://pl.el-ed.ru"
+API_SECRET_KEY = "fba089e027a98c7"
+PLATFORM_URL = "https://api.el-ed.ru"
+
 
 async def test_send_to_platform():
-    """Отправить тестовые данные на платформу."""
-    
+    """
+    Тест полной интеграции с платформой.
+
+    Берём данные из реального запроса (из логов), меняем курс с 2к26 на 2к27,
+    применяем ту же фильтрацию что в platform_client.py (исключаем None и пустые строки),
+    считаем HMAC и отправляем напрямую на платформу.
+    """
+
+    # Данные из реального запроса в логах (last_name пустой — будет отфильтрован)
     payload = {
         "courses": [
             {
-                "name": "Весенний курс 2к26 11 класс Самостоятельный",
-                "subject_designation": "russian",
-                "cost": 3000,
-                "months": 1
-            },
-            {
-                "name": "Весенний курс 2к26 11 класс Самостоятельный",
-                "subject_designation": "biology2",
-                "cost": 3000,
-                "months": 1
+                "name": "Годовой 2к27 ЕГЭ 11 класс Стандарт",  # было: Годовой 2к26 ЕГЭ Стандарт 11 класс
+                "subject_designation": "social",
+                "cost": 55490,
+                "months": 1,
             }
         ],
-        "first_name": "Иван",
-        "last_name": "Иванов",
-        "email": "test_2courses@example.com",
-        "phone": "89000000002",
+        "first_name": "el_starsh",
+        "last_name": "",           # пустой — фильтруется ниже
+        "email": "starshinovamm@gmail.com",
+        "phone": "89164187079",
         "class": 11,
-        "amount": 6000
+        "amount": 55490,
+        "telegram_id": "5143520200",
     }
-    
-    body_str = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-    
+
+    # Фильтрация: убираем None и пустые строки (как в platform_client.py)
+    payload_filtered = {k: v for k, v in payload.items() if v is not None and v != ""}
+
+    body_str = json.dumps(payload_filtered, separators=(",", ":"), ensure_ascii=False)
+
     signature = hmac.new(
         API_SECRET_KEY.encode("utf-8"),
         body_str.encode("utf-8"),
-        hashlib.sha256
+        hashlib.sha256,
     ).hexdigest()
-    
+
     headers = {
         "X-API-KEY": signature,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
     }
-    
+
     endpoint = f"{PLATFORM_URL}/api/amo/payment/callback"
-    
+
     logger.info("=" * 80)
-    logger.info("ОТПРАВКА ТЕСТОВОГО ЗАПРОСА НА ПЛАТФОРМУ")
+    logger.info("ТЕСТ ОТПРАВКИ НА ПЛАТФОРМУ")
     logger.info("=" * 80)
     logger.info("Endpoint: %s", endpoint)
-    logger.info("=" * 80)
-    logger.info("Payload:")
-    logger.info(json.dumps(payload, ensure_ascii=False, indent=2))
-    logger.info("=" * 80)
-    logger.info("Body string (без пробелов):")
-    logger.info(body_str)
-    logger.info("=" * 80)
+    logger.info("Payload (после фильтрации):")
+    logger.info(json.dumps(payload_filtered, ensure_ascii=False, indent=2))
+    logger.info("Body string для HMAC:\n%s", body_str)
     logger.info("X-API-KEY: %s", signature)
-    logger.info("API_SECRET_KEY: %s", API_SECRET_KEY)
     logger.info("=" * 80)
-    
+
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 endpoint,
                 headers=headers,
-                content=body_str
+                content=body_str,
             )
-            
-            logger.info("=" * 80)
-            logger.info("ОТВЕТ ОТ ПЛАТФОРМЫ:")
-            logger.info("=" * 80)
-            logger.info("Status code: %s", response.status_code)
-            logger.info("Response body: %s", response.text)
-            logger.info("=" * 80)
-            
-            if response.status_code == 200:
-                logger.info("[SUCCESS] Запрос выполнен успешно")
-                return True
-            else:
-                logger.error("[FAIL] Платформа вернула ошибку: %s", response.status_code)
-                return False
-                
+
+        logger.info("=" * 80)
+        logger.info("ОТВЕТ ОТ ПЛАТФОРМЫ:")
+        logger.info("Status code: %s", response.status_code)
+        logger.info("Response body: %s", response.text)
+        logger.info("=" * 80)
+
+        if response.status_code == 200:
+            logger.info("[OK] Запрос выполнен успешно")
+            return True
+        else:
+            logger.error("[FAIL] Платформа вернула ошибку: %s", response.status_code)
+            return False
+
     except Exception as e:
-        logger.error("=" * 80)
         logger.error("[ERROR] Ошибка при отправке: %s", e)
-        logger.error("=" * 80)
         return False
 
 

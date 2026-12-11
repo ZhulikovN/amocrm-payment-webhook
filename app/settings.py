@@ -94,7 +94,27 @@ class Settings(BaseSettings):
 
     AMO_SUBJECT_MATH_7_8: int = Field(
         ...,
-        description="ID значения 'Математика 7-8 класс' в поле 'Какой предмет выбрал'",
+        description="ID значения 'Математика 6 класс' в поле 'Предмет' (историческое имя настройки)",
+    )
+
+    AMO_SUBJECT_MATH_7: int = Field(
+        ...,
+        description="ID значения 'Математика 7 класс' в поле 'Предмет'",
+    )
+
+    AMO_SUBJECT_MATH_8: int = Field(
+        ...,
+        description="ID значения 'Математика 8 класс' в поле 'Предмет'",
+    )
+
+    AMO_SUBJECT_RUSSIAN_8: int = Field(
+        ...,
+        description="ID значения 'Русский 8 класс' в поле 'Предмет'",
+    )
+
+    AMO_SUBJECT_HISTORY_8: int = Field(
+        ...,
+        description="ID значения 'История 8 класс' в поле 'Предмет'",
     )
 
     AMO_SUBJECT_MATH_OGE: int = Field(
@@ -109,12 +129,12 @@ class Settings(BaseSettings):
 
     AMO_SUBJECT_RUSSIAN_MIDDLE: int = Field(
         ...,
-        description="ID значения 'Русский 7-8' в поле 'Какой предмет выбрал'",
+        description="ID значения 'Русский 7 класс' в поле 'Предмет' (историческое имя настройки)",
     )
 
     AMO_SUBJECT_PHYSICS_MIDDLE: int = Field(
         ...,
-        description="ID значения 'Физика 7-8' в поле 'Какой предмет выбрал'",
+        description="ID значения 'Физика 8 класс' в поле 'Предмет' (историческое имя настройки)",
     )
 
     AMO_SUBJECT_HISTORY_OGE: int = Field(
@@ -169,7 +189,7 @@ class Settings(BaseSettings):
 
     AMO_SUBJECT_HISTORY_MIDDLE: int = Field(
         ...,
-        description="ID значения 'История 7-8' в поле 'Какой предмет выбрал'",
+        description="ID значения 'История 7 класс' в поле 'Предмет' (историческое имя настройки)",
     )
 
     AMO_CLASS_YOUNGER_9: int = Field(
@@ -252,6 +272,11 @@ class Settings(BaseSettings):
         description="ID значения 'Премиум' в поле 'Какой курс куплен'",
     )
 
+    AMO_COURSE_KONTROL_PLUS: int = Field(
+        ...,
+        description="ID значения 'Контроль \"+\"' в поле 'Тариф' (810461)",
+    )
+
     AMO_LEAD_FIELD_PAYMENT_LINK: int = Field(
         ...,
         description="ID поля 'Ссылка на оплату обучения' в сделке (содержит td=telegram_id в новом формате)",
@@ -284,12 +309,17 @@ class Settings(BaseSettings):
 
     AMO_LEAD_FIELD_PURCHASED_COURSE: int = Field(
         ...,
-        description="ID поля 'Какой курс куплен' в сделке",
+        description="ID поля 'Тариф' (раньше 'Какой курс куплен') в сделке",
     )
 
     CREATE_LEAD_IF_NOT_FOUND: bool = Field(
         default=False,
         description="Создавать ли новую сделку, если не найдена существующая",
+    )
+
+    PLATFORM_COURSES_CACHE_TTL_SECONDS: int = Field(
+        default=3600,
+        description="Сколько секунд хранить в памяти справочник курсов платформы (courses-data)",
     )
 
     MAX_RETRY_ATTEMPTS: int = Field(
